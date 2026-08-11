@@ -64,6 +64,12 @@ assert.ok(D.findings.some((f) => f.check === "ssrf"), "flags the cloud metadata 
 assert.ok(D.findings.some((f) => f.check === "code-sink"), "flags the shell sink in the Code node");
 assert.ok(D.findings.some((f) => f.check === "tls-disabled"), "flags disabled TLS validation");
 
+// a secret hidden in a URL query param (Azure Functions key shape), value fully synthetic
+const urlSecret = { name: "url-secret", nodes: [wh("headerAuth"),
+  { name: "call brain", type: "n8n-nodes-base.httpRequest", retryOnFail: true, parameters: { method: "POST", url: "https://x.azurewebsites.net/api/triage?code=REDACTEDsynthetic0000000000000000000000key==" } },
+], connections: chain(["Webhook", "call brain"]) };
+assert.ok(analyze(urlSecret).findings.some((f) => f.check === "secrets"), "flags a secret in a URL query param");
+
 // classification sanity
 assert.equal(isModelCall(model("m")), true);
 assert.equal(egressLabel(gmail), "sends Gmail");

@@ -43,6 +43,7 @@ const SECRET_PATTERNS = [
   [/xox[baprs]-[0-9A-Za-z-]{10,}/, "Slack token"],
   [/gh[pousr]_[0-9A-Za-z]{36,}/, "GitHub token"],
   [/\bBearer\s+[A-Za-z0-9._~+/-]{24,}=*/, "inline bearer token"],
+  [/[?&](?:code|api[-_]?key|key|token|sig|signature|access[-_]?token|auth)=[A-Za-z0-9_-]{24,}={0,2}/i, "secret in a URL query parameter (e.g. an Azure Functions key)"],
 ];
 
 // Node types whose job is an irreversible external effect.
