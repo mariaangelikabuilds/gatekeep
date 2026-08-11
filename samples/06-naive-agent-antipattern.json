@@ -1,0 +1,12 @@
+{
+  "name": "Naive agent (anti-pattern)",
+  "nodes": [
+    { "name": "Webhook", "type": "n8n-nodes-base.webhook", "parameters": { "httpMethod": "POST", "path": "agent", "authentication": "none" } },
+    { "name": "agent", "type": "n8n-nodes-base.httpRequest", "parameters": { "method": "POST", "url": "https://api.anthropic.com/v1/messages", "authentication": "genericCredentialType" } },
+    { "name": "email the customer", "type": "n8n-nodes-base.gmail", "parameters": { "operation": "send", "sendTo": "={{ $json.customer_email }}" } }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "agent" }]] },
+    "agent": { "main": [[{ "node": "email the customer" }]] }
+  }
+}
