@@ -54,6 +54,8 @@ const EGRESS_TYPES = {
   "n8n-nodes-base.twilio": "sends an SMS",
   "n8n-nodes-base.airtable": "writes to Airtable",
   "n8n-nodes-base.googleSheets": "writes to a Sheet",
+  "n8n-nodes-base.googleCalendar": "creates a calendar event",
+  "n8n-nodes-base.notion": "writes to Notion",
   "n8n-nodes-base.executeCommand": "runs a shell command",
 };
 const MODEL_HOSTS = /api\.(anthropic|openai)\.com|openai\.azure\.com|generativelanguage\.googleapis/i;

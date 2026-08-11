@@ -1,3 +1,5 @@
 node_modules/
 *.tmp
 gatekeep-report.html
+real-report.html
+real-exports/
