@@ -1,0 +1,29 @@
+{
+  "name": "MSP Review & Reputation Engine",
+  "nodes": [
+    { "name": "Review In", "type": "n8n-nodes-base.webhook", "parameters": { "httpMethod": "POST", "path": "review-in", "authentication": "none" } },
+    { "name": "normalize", "type": "n8n-nodes-base.set", "parameters": {} },
+    { "name": "read and draft", "type": "n8n-nodes-base.httpRequest", "retryOnFail": true, "parameters": { "method": "POST", "url": "https://api.anthropic.com/v1/messages", "authentication": "genericCredentialType" } },
+    { "name": "guard", "type": "n8n-nodes-base.code", "parameters": {} },
+    { "name": "escalate?", "type": "n8n-nodes-base.if", "parameters": {} },
+    { "name": "human escalation queue", "type": "n8n-nodes-base.noOp", "parameters": {} },
+    { "name": "reply ok?", "type": "n8n-nodes-base.if", "parameters": {} },
+    { "name": "approval notice", "type": "n8n-nodes-base.code", "parameters": {} },
+    { "name": "manager approval", "type": "n8n-nodes-base.wait", "parameters": { "resume": "webhook" } },
+    { "name": "approved?", "type": "n8n-nodes-base.if", "parameters": {} },
+    { "name": "review-ledger", "type": "n8n-nodes-base.dataTable", "parameters": { "operation": "insert" } },
+    { "name": "rejected", "type": "n8n-nodes-base.noOp", "parameters": {} },
+    { "name": "revision queue", "type": "n8n-nodes-base.noOp", "parameters": {} }
+  ],
+  "connections": {
+    "Review In": { "main": [[{ "node": "normalize" }]] },
+    "normalize": { "main": [[{ "node": "read and draft" }]] },
+    "read and draft": { "main": [[{ "node": "guard" }]] },
+    "guard": { "main": [[{ "node": "escalate?" }]] },
+    "escalate?": { "main": [[{ "node": "human escalation queue" }], [{ "node": "reply ok?" }]] },
+    "reply ok?": { "main": [[{ "node": "approval notice" }], [{ "node": "revision queue" }]] },
+    "approval notice": { "main": [[{ "node": "manager approval" }]] },
+    "manager approval": { "main": [[{ "node": "approved?" }]] },
+    "approved?": { "main": [[{ "node": "review-ledger" }], [{ "node": "rejected" }]] }
+  }
+}

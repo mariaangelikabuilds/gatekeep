@@ -1,0 +1,26 @@
+{
+  "name": "Sim Production Line",
+  "nodes": [
+    { "name": "Webhook", "type": "n8n-nodes-base.webhook", "parameters": { "httpMethod": "POST", "path": "sim-brief", "authentication": "none" } },
+    { "name": "normalize", "type": "n8n-nodes-base.set", "parameters": {} },
+    { "name": "generate tiers", "type": "n8n-nodes-base.httpRequest", "retryOnFail": true, "parameters": { "method": "POST", "url": "https://api.anthropic.com/v1/messages", "authentication": "genericCredentialType" } },
+    { "name": "parse and gate", "type": "n8n-nodes-base.code", "parameters": {} },
+    { "name": "gate", "type": "n8n-nodes-base.if", "parameters": {} },
+    { "name": "revision queue", "type": "n8n-nodes-base.noOp", "parameters": {} },
+    { "name": "approval notice", "type": "n8n-nodes-base.code", "parameters": {} },
+    { "name": "reviewer approval", "type": "n8n-nodes-base.wait", "parameters": { "resume": "webhook" } },
+    { "name": "approved?", "type": "n8n-nodes-base.if", "parameters": {} },
+    { "name": "ledger", "type": "n8n-nodes-base.dataTable", "parameters": { "operation": "insert" } },
+    { "name": "rejected", "type": "n8n-nodes-base.noOp", "parameters": {} }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "normalize" }]] },
+    "normalize": { "main": [[{ "node": "generate tiers" }]] },
+    "generate tiers": { "main": [[{ "node": "parse and gate" }]] },
+    "parse and gate": { "main": [[{ "node": "gate" }]] },
+    "gate": { "main": [[{ "node": "revision queue" }], [{ "node": "approval notice" }]] },
+    "approval notice": { "main": [[{ "node": "reviewer approval" }]] },
+    "reviewer approval": { "main": [[{ "node": "approved?" }]] },
+    "approved?": { "main": [[{ "node": "ledger" }], [{ "node": "rejected" }]] }
+  }
+}
